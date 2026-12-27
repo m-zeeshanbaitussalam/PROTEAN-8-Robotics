@@ -1,0 +1,12 @@
+program: 11189 points, 44.8 s of motion, finished OK
+controller state 3, faults 0x0000
+axis  max following (deg)  peak motor iq (A)  peak winding (C)  drive faults
+J1                 0.065                1.4              30.0  0x0000
+J2                 0.076                8.5              30.1  0x0000
+J3                 0.135                7.3              30.5  0x0000
+J4                 0.049                0.7              30.0  0x0000
+J5                 0.063                1.0              30.0  0x0000
+J6                 0.098                0.4              30.0  0x0000
+B                  0.057                1.4              30.0  0x0000
+C                  0.095                1.4              30.2  0x0000
+48 V link peak 48.00 V, CAN load 57 % of 1 Mbit/s

@@ -1,0 +1,9 @@
+axis,motor,ratio,joint_torque_nm,motor_torque_nm,rated_nm,use_pct,motor_rpm,pulse_khz,joint_step_deg,tool_step_um,ok,problems
+J1,400W,100.0,90.8,1.14,1.27,89,1000,166.7,0.00036,9.36,True,
+J2,750W,160.0,471.7,3.69,2.39,154,1600,266.7,0.000225,5.85,True,over rated torque (3.69 > 2.39 N·m): peak only
+J3,400W,120.0,180.6,1.88,1.27,148,1200,200.0,0.0003,4.56,True,over rated torque (1.88 > 1.27 N·m): peak only
+J4,200W,100.0,31.8,0.42,0.64,66,1500,250.0,0.00036,0.63,True,
+J5,200W,100.0,32.5,0.43,0.64,68,1500,250.0,0.00036,1.7,True,
+J6,100W,80.0,0.2,0.0,0.32,1,1200,200.0,0.00045,0.39,True,
+B,400W,120.0,123.5,1.29,1.27,101,400,66.7,0.0003,3.83,True,over rated torque (1.29 > 1.27 N·m): peak only
+C,400W,100.0,33.7,0.42,1.27,33,750,125.0,0.00036,4.6,True,

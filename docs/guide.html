@@ -1,0 +1,993 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rev B Software Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column like an engineering manual; each file is a labelled block; colour marks the layer (PC, cell, CAN, joint, sim). */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --sunk: #e9edf0;
+  --fg: #16202a;
+  --muted: #56636e;
+  --line: #d3dade;
+  --accent: #a4531c;
+  --host: #2c62a6;
+  --cell: #6a4ea6;
+  --can: #9a6c0c;
+  --joint: #2a7650;
+  --sim: #646c74;
+  --warn: #b2342b;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #161f28; --sunk: #1c2731; --fg: #e2e8ed; --muted: #95a3ae; --line: #2a3742;
+    --accent: #e48d4e; --host: #79a6e6; --cell: #ad94ea; --can: #e2b551; --joint: #62c391; --sim: #9ea6ae; --warn: #f07a6f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #161f28; --sunk: #1c2731; --fg: #e2e8ed; --muted: #95a3ae; --line: #2a3742;
+  --accent: #e48d4e; --host: #79a6e6; --cell: #ad94ea; --can: #e2b551; --joint: #62c391; --sim: #9ea6ae; --warn: #f07a6f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+h1, h2, h3, h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.75rem; font-weight: 700; margin-top: 3.2rem; padding-top: 1.2rem; border-top: 2px solid var(--fg); }
+h3 { font-size: 1.3rem; font-weight: 600; margin-top: 2.2rem; }
+h4 { font-size: 1.05rem; font-weight: 600; margin-top: 1.4rem; }
+p, li { max-width: 70ch; }
+p { margin: 0.7rem 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--sunk); padding: 0.08em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; margin: 1rem 0; border-radius: 4px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header.top { padding-block: 40px 8px; }
+header.top .lede { font-size: 1.12rem; color: var(--fg); max-width: 68ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+nav.toc { margin: 24px 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 20px; font-size: 15px; }
+nav.toc a { color: var(--fg); text-decoration: none; padding: 4px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+nav.toc a span { font-family: var(--f-mono); color: var(--muted); font-size: 13px; min-width: 1.6em; }
+nav.toc a:hover { color: var(--accent); }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; margin: 1.2rem 0; overflow-x: auto; }
+.figure svg { display: block; min-width: 900px; width: 100%; height: auto; }
+.caption { font-size: 14px; color: var(--muted); padding: 0 16px 14px; max-width: none; }
+svg text { font-family: var(--f-body); fill: var(--fg); }
+svg .t-mono { font-family: var(--f-mono); }
+svg .t-muted { fill: var(--muted); }
+svg .t-title { font-family: var(--f-head); font-weight: 700; }
+svg .box { fill: var(--surface); stroke-width: 1.6; }
+svg .fill-sunk { fill: var(--sunk); }
+svg .host { stroke: var(--host); } svg .host-t { fill: var(--host); }
+svg .cell { stroke: var(--cell); } svg .cell-t { fill: var(--cell); }
+svg .can { stroke: var(--can); } svg .can-t { fill: var(--can); }
+svg .joint { stroke: var(--joint); } svg .joint-t { fill: var(--joint); }
+svg .sim { stroke: var(--sim); } svg .sim-t { fill: var(--sim); }
+svg .wire { fill: none; stroke-width: 2; }
+svg .thin { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .arrowhead { fill: var(--muted); }
+
+.layers { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; margin: 10px 0; }
+.layers span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.sw.host { background: var(--host); } .sw.cell { background: var(--cell); } .sw.can { background: var(--can); }
+.sw.joint { background: var(--joint); } .sw.sim { background: var(--sim); }
+
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--f-head); font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 1.5px solid var(--fg); white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.rate { font-family: var(--f-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.tree { line-height: 1.45; }
+.tree .d { font-weight: 600; }
+.tree .c { color: var(--muted); }
+.tree .host-c { color: var(--host); } .tree .cell-c { color: var(--cell); } .tree .can-c { color: var(--can); }
+.tree .joint-c { color: var(--joint); } .tree .sim-c { color: var(--sim); }
+
+.folder { margin-top: 3rem; }
+.folder > .eyebrow { display: block; margin-bottom: 4px; }
+.folder.host > .eyebrow { color: var(--host); } .folder.cell > .eyebrow { color: var(--cell); }
+.folder.can > .eyebrow { color: var(--can); } .folder.joint > .eyebrow { color: var(--joint); } .folder.sim > .eyebrow { color: var(--sim); }
+
+.file { margin: 1.6rem 0 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--line); }
+.folder.host .file { border-left-color: var(--host); } .folder.cell .file { border-left-color: var(--cell); }
+.folder.can .file { border-left-color: var(--can); } .folder.joint .file { border-left-color: var(--joint); }
+.folder.sim .file { border-left-color: var(--sim); }
+.file h4 { margin-top: 0; font-family: var(--f-mono); font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.file .purpose { font-weight: 500; margin: 4px 0 6px; }
+.file table { font-size: 14px; }
+.file td:first-child { font-family: var(--f-mono); font-size: 13px; white-space: normal; min-width: 11em; }
+.file .why { color: var(--muted); }
+.links { font-size: 14px; color: var(--muted); }
+.links b { color: var(--fg); font-weight: 600; }
+
+ol.steps { list-style: none; padding: 0; margin: 1.2rem 0; counter-reset: s; display: grid; gap: 14px; }
+ol.steps > li { counter-increment: s; position: relative; padding: 12px 16px 12px 58px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; max-width: none; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-mono); font-weight: 600; font-size: 14px; color: var(--bg); background: var(--fg); }
+ol.steps > li.host::before { background: var(--host); } ol.steps > li.cell::before { background: var(--cell); }
+ol.steps > li.can::before { background: var(--can); } ol.steps > li.joint::before { background: var(--joint); }
+ol.steps .where { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 2px; overflow-wrap: anywhere; }
+ol.steps p { margin: 0.35rem 0; }
+ol.steps pre { margin: 0.6rem 0 0.2rem; }
+
+.note { border: 1px solid var(--line); background: var(--surface); padding: 12px 16px; border-radius: 4px; margin: 1rem 0; }
+.note.warn { border-color: var(--warn); }
+.note.warn strong { color: var(--warn); }
+.note p { margin: 0.3rem 0; }
+
+dl.gloss { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 8px 20px; margin: 1rem 0; }
+dl.gloss dt { font-family: var(--f-mono); font-size: 14px; font-weight: 600; }
+dl.gloss dd { margin: 0; max-width: 70ch; }
+@media (max-width: 560px) {
+  dl.gloss { grid-template-columns: 1fr; gap: 2px; }
+  dl.gloss dd { margin-bottom: 10px; }
+  h2 { font-size: 1.5rem; }
+  ol.steps > li { padding-left: 50px; }
+  ol.steps > li::before { left: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">PROTEAN-8 MTM Mini Rev B · revb-software</div>
+  <h1>Rev B Software Guide</h1>
+  <p class="lede">This guide explains the whole <code>revb-software</code> package in simple words: what the system does, every folder, every file, the main functions inside each file, why they are there, and how all the parts work together to make the arm move.</p>
+  <div class="meta"><span>Covers all 69 files in the zip</span><span>Code state: 27 Nov 2026 build</span><span>Same as /mnt/project-files/revb-software</span></div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#big-picture"><span>1</span>The big picture</a>
+    <a href="#timing"><span>2</span>Who runs when</a>
+    <a href="#tree"><span>3</span>Folder tree</a>
+    <a href="#common"><span>4</span>common/ (CAN protocol)</a>
+    <a href="#joint"><span>5</span>joint-firmware/</a>
+    <a href="#cellfw"><span>6</span>cell-firmware/</a>
+    <a href="#host"><span>7</span>host/ (Python)</a>
+    <a href="#sim"><span>8</span>sim/ (simulator)</a>
+    <a href="#others"><span>9</span>viewer, docs, tools</a>
+    <a href="#move"><span>10</span>One move, end to end</a>
+    <a href="#faults"><span>11</span>What happens on a fault</a>
+    <a href="#run"><span>12</span>Build, test, run</a>
+    <a href="#gloss"><span>13</span>Words used here</a>
+  </nav>
+</header>
+
+<!-- ============================================================ 1 -->
+<h2 id="big-picture">1. The big picture</h2>
+<p>The Rev B Mini is a workcell with <strong>8 axes</strong>: a 6-axis arm (J1 to J6) and a 2-axis bed (B tilts, C turns). Every axis has its own 48 V BLDC motor, a cycloid gearbox and its <strong>own small drive board</strong>. The software is split into three computers that talk in a chain:</p>
+<ol>
+  <li><strong>The PC</strong> (Python, <code>host/</code>) decides <em>where</em> the tool should go. It does the maths (kinematics), plans the path, and turns it into a list of 8 joint angles every 4 ms.</li>
+  <li><strong>The cell controller</strong> (one STM32H743, <code>cell-firmware/</code>) receives those angle lists over USB, stores them in a buffer, checks them for safety, and sends one set of targets to all 8 drives every 4 ms over CAN.</li>
+  <li><strong>The joint drive boards</strong> (eight STM32G474 + DRV8353S, <code>joint-firmware/</code>) each make one motor follow its target. They run the fast loops: current control 20,000 times per second, speed 10,000, position 1,000.</li>
+</ol>
+<p>A fourth part, the <strong>simulator</strong> (<code>sim/</code>), runs the <em>same</em> cell and joint code on the PC against physics models of the motors, gearboxes and gravity. That is how the code was tested before any board exists.</p>
+
+<div class="layers" aria-label="Colour key">
+  <span><i class="sw host"></i>PC / Python</span><span><i class="sw cell"></i>Cell controller</span><span><i class="sw can"></i>CAN protocol</span><span><i class="sw joint"></i>Joint drive</span><span><i class="sw sim"></i>Simulator and tools</span>
+</div>
+
+<div class="figure">
+<svg viewBox="0 0 1000 600" role="img" aria-label="System diagram: PC to cell controller over USB, cell controller to eight joint drives over CAN, inside one joint drive, and the simulator that replaces the hardware">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <!-- PC -->
+  <rect class="box host" x="20" y="24" width="250" height="196" rx="4"/>
+  <text x="36" y="50" class="t-title host-t" font-size="16">PC · host/ (Python)</text>
+  <text x="36" y="76" font-size="13" class="t-mono">kinematics.py</text><text x="150" y="76" font-size="12.5" class="t-muted">FK, IK, Jacobian</text>
+  <text x="36" y="98" font-size="13" class="t-mono">trajectory.py</text><text x="150" y="98" font-size="12.5" class="t-muted">points every 4 ms</text>
+  <text x="36" y="120" font-size="13" class="t-mono">program.py</text><text x="150" y="120" font-size="12.5" class="t-muted">demo, pick-place</text>
+  <text x="36" y="142" font-size="13" class="t-mono">protocol.py</text><text x="150" y="142" font-size="12.5" class="t-muted">frames + CRC16</text>
+  <text x="36" y="164" font-size="13" class="t-mono">link.py</text><text x="150" y="164" font-size="12.5" class="t-muted">home, enable, run</text>
+  <text x="36" y="200" font-size="12.5" class="t-muted">examples/: run_demo, joint_bench …</text>
+
+  <!-- USB arrow -->
+  <path class="thin" d="M270 100 H 356" marker-end="url(#ah)"/>
+  <path class="thin" d="M356 140 H 270" marker-end="url(#ah)"/>
+  <text x="276" y="90" font-size="11.5" class="t-mono t-muted">POINTS …</text>
+  <text x="276" y="158" font-size="11.5" class="t-mono t-muted">STATUS 20 ms</text>
+  <text x="280" y="122" font-size="11.5" class="t-muted">USB 921600</text>
+
+  <!-- Cell -->
+  <rect class="box cell" x="360" y="24" width="270" height="196" rx="4"/>
+  <text x="376" y="50" class="t-title cell-t" font-size="16">Cell controller · STM32H743</text>
+  <text x="376" y="70" font-size="12.5" class="t-muted">cell-firmware/</text>
+  <text x="376" y="96" font-size="13" class="t-mono">protocol.cpp</text><text x="500" y="96" font-size="12.5" class="t-muted">parse PC frames</text>
+  <text x="376" y="118" font-size="13" class="t-mono">arm_controller</text><text x="500" y="118" font-size="12.5" class="t-muted">states, safety,</text>
+  <text x="500" y="134" font-size="12.5" class="t-muted">256-point buffer</text>
+  <text x="376" y="158" font-size="13" class="t-mono">joint_can_drives</text><text x="500" y="174" font-size="12.5" class="t-muted">CMD + SYNC</text>
+  <text x="376" y="196" font-size="12.5" class="t-muted">Also: e-stop in, 48 V sense, gripper</text>
+  <text x="376" y="212" font-size="12.5" class="t-muted">servo PWM, watchdog</text>
+
+  <!-- Simulator -->
+  <rect class="box sim dash" x="680" y="24" width="300" height="196" rx="4"/>
+  <text x="696" y="50" class="t-title sim-t" font-size="16">Simulator · sim/ (on the PC)</text>
+  <text x="696" y="76" font-size="12.5">Runs the real cell + 8 real joint</text>
+  <text x="696" y="94" font-size="12.5">codes against physics models:</text>
+  <text x="696" y="116" font-size="12.5" class="t-muted">motor d/q, cycloid backlash, gravity,</text>
+  <text x="696" y="134" font-size="12.5" class="t-muted">48 V bus, Hall + encoder sensors</text>
+  <text x="696" y="160" font-size="13" class="t-mono">cell_sim</text><text x="770" y="160" font-size="12.5" class="t-muted">talks to link.py</text>
+  <text x="696" y="180" font-size="13" class="t-mono">j2_bench</text><text x="770" y="180" font-size="12.5" class="t-muted">one joint study</text>
+  <text x="696" y="204" font-size="12.5" class="t-muted">log → viewer/ (3D replay)</text>
+  <path class="thin dash" d="M680 120 H 634" marker-end="url(#ah)"/>
+  <text x="640" y="112" font-size="11" class="t-muted">replaces</text>
+
+  <!-- cell down to CAN -->
+  <path class="wire can" d="M495 220 V 270"/>
+  <text x="505" y="250" font-size="12" class="t-mono can-t">FDCAN1</text>
+
+  <!-- CAN bus -->
+  <line class="wire can" x1="40" y1="272" x2="960" y2="272" stroke-width="4"/>
+  <line class="wire can" x1="40" y1="280" x2="960" y2="280" stroke-width="1.5"/>
+  <text x="40" y="262" font-size="12.5" class="can-t" font-weight="600">CAN bus 1 Mbit/s · protocol in common/joint_can.hpp</text>
+  <text x="600" y="262" font-size="12" class="t-muted">every 4 ms: 8 × CMD + 1 SYNC down, 8 × STATUS up</text>
+
+  <!-- 8 joints -->
+  <g font-size="13">
+    <g><line class="thin" x1="90" y1="280" x2="90" y2="304"/><rect class="box joint" x="50" y="304" width="80" height="46" rx="3"/><text x="62" y="324" class="t-title joint-t">J1</text><text x="62" y="341" font-size="11.5" class="t-muted">waist · M</text></g>
+    <g><line class="thin" x1="200" y1="280" x2="200" y2="304"/><rect class="box joint" x="160" y="304" width="80" height="46" rx="3"/><text x="172" y="324" class="t-title joint-t">J2</text><text x="172" y="341" font-size="11.5" class="t-muted">shoulder · H</text></g>
+    <g><line class="thin" x1="310" y1="280" x2="310" y2="304"/><rect class="box joint" x="270" y="304" width="80" height="46" rx="3"/><text x="282" y="324" class="t-title joint-t">J3</text><text x="282" y="341" font-size="11.5" class="t-muted">elbow · M</text></g>
+    <g><line class="thin" x1="420" y1="280" x2="420" y2="304"/><rect class="box joint" x="380" y="304" width="80" height="46" rx="3"/><text x="392" y="324" class="t-title joint-t">J4</text><text x="392" y="341" font-size="11.5" class="t-muted">roll · S</text></g>
+    <g><line class="thin" x1="530" y1="280" x2="530" y2="304"/><rect class="box joint" x="490" y="304" width="80" height="46" rx="3"/><text x="502" y="324" class="t-title joint-t">J5</text><text x="502" y="341" font-size="11.5" class="t-muted">pitch · S</text></g>
+    <g><line class="thin" x1="640" y1="280" x2="640" y2="304"/><rect class="box joint" x="600" y="304" width="80" height="46" rx="3"/><text x="612" y="324" class="t-title joint-t">J6</text><text x="612" y="341" font-size="11.5" class="t-muted">tool roll · W</text></g>
+    <g><line class="thin" x1="750" y1="280" x2="750" y2="304"/><rect class="box joint" x="710" y="304" width="80" height="46" rx="3"/><text x="722" y="324" class="t-title joint-t">B</text><text x="722" y="341" font-size="11.5" class="t-muted">bed tilt · M</text></g>
+    <g><line class="thin" x1="860" y1="280" x2="860" y2="304"/><rect class="box joint" x="820" y="304" width="80" height="46" rx="3"/><text x="832" y="324" class="t-title joint-t">C</text><text x="832" y="341" font-size="11.5" class="t-muted">bed turn · W</text></g>
+    <text x="910" y="324" font-size="11.5" class="t-muted">node 1…8</text>
+  </g>
+
+  <!-- zoom of one joint -->
+  <path class="thin dash" d="M160 350 L 40 392"/>
+  <path class="thin dash" d="M240 350 L 960 392"/>
+  <rect x="20" y="392" width="960" height="196" rx="4" class="fill-sunk"/>
+  <text x="36" y="414" class="t-title joint-t" font-size="15">Inside one joint (joint-firmware/, same on all 8 boards)</text>
+
+  <rect class="box joint" x="36" y="428" width="230" height="116" rx="3"/>
+  <text x="48" y="448" font-size="13" font-weight="600">STM32G474 · joint_drive.cpp</text>
+  <text x="48" y="468" font-size="12" class="t-muted">on_can: CMD, SYNC, PARAM</text>
+  <text x="48" y="486" font-size="12" class="t-muted">tick_1khz: position loop, faults</text>
+  <text x="48" y="504" font-size="12" class="t-muted">on_pwm 20 kHz: FOC current loop</text>
+  <text x="48" y="522" font-size="12" class="t-muted">params.cpp: values in flash</text>
+  <text x="48" y="538" font-size="12" class="t-muted">foc_math.hpp: Clarke, Park, SVPWM</text>
+
+  <path class="thin" d="M266 470 H 306" marker-end="url(#ah)"/>
+  <text x="270" y="462" font-size="11" class="t-mono t-muted">PWM ×6</text>
+  <rect class="box joint" x="310" y="440" width="130" height="58" rx="3"/>
+  <text x="322" y="462" font-size="13" font-weight="600">DRV8353S</text>
+  <text x="322" y="480" font-size="11.5" class="t-muted">gate driver + 6 FETs</text>
+  <text x="322" y="494" font-size="11.5" class="t-muted">drv8353.cpp set-up</text>
+
+  <path class="thin" d="M440 470 H 480" marker-end="url(#ah)"/>
+  <text x="444" y="462" font-size="11" class="t-mono t-muted">U V W</text>
+  <rect class="box joint" x="484" y="440" width="120" height="58" rx="3"/>
+  <text x="496" y="462" font-size="13" font-weight="600">BLDC motor</text>
+  <text x="496" y="480" font-size="11.5" class="t-muted">48 V, 7 pole pairs</text>
+
+  <path class="thin" d="M604 470 H 644" marker-end="url(#ah)"/>
+  <rect class="box joint" x="648" y="440" width="130" height="58" rx="3"/>
+  <text x="660" y="462" font-size="13" font-weight="600">Cycloid reducer</text>
+  <text x="660" y="480" font-size="11.5" class="t-muted">17 to 29 : 1, reverses</text>
+
+  <path class="thin" d="M778 470 H 818" marker-end="url(#ah)"/>
+  <rect class="box joint" x="822" y="440" width="140" height="58" rx="3"/>
+  <text x="834" y="462" font-size="13" font-weight="600">Joint output</text>
+  <text x="834" y="480" font-size="11.5" class="t-muted">the arm link moves</text>
+
+  <!-- sensors back -->
+  <path class="thin" d="M375 498 V 558 H 200 V 548" marker-end="url(#ah)"/>
+  <text x="212" y="553" font-size="11.5" class="t-muted">3 shunts → ADC (current)</text>
+  <path class="thin" d="M544 498 V 570 H 150 V 548" marker-end="url(#ah)"/>
+  <text x="552" y="566" font-size="11.5" class="t-muted">2 Hall ICs sin/cos → ADC (motor angle)</text>
+  <path class="thin" d="M892 498 V 582 H 100 V 548" marker-end="url(#ah)" />
+  <text x="600" y="578" font-size="11.5" class="t-muted">BiSS-C encoder → SPI (output angle)</text>
+</svg>
+<p class="caption">The chain of command goes left to right and down; measurements come back up the same way. Letters H, M, S, W are the four cycloid cartridge sizes (ratio 29, 25, 19, 17).</p>
+</div>
+
+<p><strong>One idea runs through the whole design:</strong> the important code (the <code>core/</code> folders) never calls the STM32 HAL directly. It talks to small <em>interfaces</em> (C++ classes with virtual functions) like <code>JointHw</code>, <code>Drives</code>, <code>CanPort</code>, <code>Io</code> and <code>HostOut</code>. On the real board, the <code>port/</code> folder fills these interfaces with HAL calls. In the simulator, the <code>sim/</code> folder fills them with physics models. So the exact same control code runs in both places, and everything tested on the PC is the code that will run on the board.</p>
+
+<!-- ============================================================ 2 -->
+<h2 id="timing">2. Who runs when</h2>
+<p>A robot is mostly about timing. These are all the repeating jobs, from fastest to slowest.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Rate</th><th>Where</th><th>Function</th><th>What it does each time</th></tr></thead>
+<tbody>
+<tr><td class="rate">20 kHz (50 µs)</td><td>Joint board</td><td><code>JointDrive::on_pwm</code></td><td>Read 3 phase currents and 2 Hall sensors, compute motor angle, run the d/q current PI loops, write new PWM duties.</td></tr>
+<tr><td class="rate">10 kHz (100 µs)</td><td>Joint board</td><td>inside <code>on_pwm</code>, every 2nd call</td><td>Speed PI loop: motor speed error → current (torque) request <code>iq_ref</code>.</td></tr>
+<tr><td class="rate">1 kHz (1 ms)</td><td>Joint board</td><td><code>JointDrive::tick_1khz</code></td><td>Read the output encoder, step the state machine, smooth the target, position loop → speed request, temperature / voltage / limit checks, calibration steps.</td></tr>
+<tr><td class="rate">1 kHz (1 ms)</td><td>Cell controller</td><td><code>ArmController::tick</code></td><td>Read CAN replies, update measured angles, run safety checks.</td></tr>
+<tr><td class="rate">250 Hz (4 ms)</td><td>Cell → all joints</td><td><code>run_cycle</code> → <code>JointCanDrives::send</code></td><td>Take the next point from the buffer, send 8 CMD frames then 1 SYNC frame. Each joint answers SYNC with STATUS.</td></tr>
+<tr><td class="rate">50 Hz (20 ms)</td><td>Joint → cell</td><td><code>send_telem</code> (every 5th SYNC)</td><td>Fault bits, bus voltage, temperatures, gearbox twist.</td></tr>
+<tr><td class="rate">50 Hz (20 ms)</td><td>Cell → PC</td><td><code>ArmController::send_status</code></td><td>State, faults, free buffer space, 8 measured and commanded angles, currents, temperatures.</td></tr>
+<tr><td class="rate">As needed</td><td>PC → cell</td><td><code>ArmLink.run</code></td><td>Sends up to 24 points (96 ms of motion) per POINTS frame, keeping the 256-point (1.024 s) buffer topped up.</td></tr>
+</tbody></table></div>
+<p>The loops are nested on purpose. Each outer loop is slower than the loop inside it (current 1000 Hz bandwidth, speed 30 to 50 Hz, position 6 to 10 Hz), so each inner loop has time to "settle" before the outer loop asks for something new. <code>retune()</code> enforces this: it keeps the position loop at least 3 times slower than the speed loop.</p>
+
+<!-- ============================================================ 3 -->
+<h2 id="tree">3. Folder tree</h2>
+<p>Every folder and file, with a short note. The colour shows which part of the system it belongs to. Sections 4 to 9 explain each one in detail.</p>
+<pre class="tree"><span class="d">revb-software/</span>
+├── README.md                     <span class="c">run guide, results, bring-up order, safety</span>
+├── CMakeLists.txt                <span class="c">PC build: 2 libraries, 2 tests, 2 simulators</span>
+├── <span class="d can-c">common/</span>
+│   └── joint_can.hpp             <span class="can-c">CAN protocol shared by cell + joints</span>
+├── <span class="d joint-c">joint-firmware/</span>                <span class="c">one motor drive board (STM32G474 + DRV8353S)</span>
+│   ├── core/
+│   │   ├── foc_math.hpp          <span class="joint-c">Clarke/Park, SVPWM, PI, angle PLL</span>
+│   │   ├── joint_drive.hpp/.cpp  <span class="joint-c">the drive: loops, states, faults, calibration</span>
+│   │   ├── params.hpp/.cpp       <span class="joint-c">all tuning values, defaults per axis, flash CRC</span>
+│   │   ├── biss.hpp/.cpp         <span class="joint-c">output encoder frame decode + CRC6</span>
+│   │   └── drv8353.hpp/.cpp      <span class="joint-c">gate driver register words</span>
+│   ├── port/stm32g4/
+│   │   ├── app.h, app.cpp        <span class="joint-c">HAL glue: TIM1, ADC, FDCAN, SPI, flash</span>
+│   │   └── README.md             <span class="c">CubeMX settings + first power-up</span>
+│   └── tests/test_joint.cpp      <span class="c">175 checks on the PC</span>
+├── <span class="d cell-c">cell-firmware/</span>                 <span class="c">the cell controller (STM32H743)</span>
+│   ├── core/
+│   │   ├── config.hpp            <span class="cell-c">limits, timing, node numbers</span>
+│   │   ├── drives.hpp            <span class="cell-c">interface: "what I need from 8 drives"</span>
+│   │   ├── joint_can_drives.*    <span class="cell-c">that interface over CAN</span>
+│   │   ├── arm_controller.*      <span class="cell-c">state machine, buffer, safety</span>
+│   │   └── protocol.hpp/.cpp     <span class="cell-c">PC frames, CRC16, byte parser</span>
+│   ├── port/stm32h7/
+│   │   ├── app.h, app.cpp        <span class="cell-c">HAL glue: FDCAN, USART3, TIM6, GPIO</span>
+│   │   └── README.md             <span class="c">CubeMX settings for Nucleo-H743ZI2</span>
+│   └── tests/test_cell.cpp       <span class="c">69 checks on the simulated cell</span>
+├── <span class="d host-c">host/</span>                          <span class="c">Python on the PC</span>
+│   ├── requirements.txt
+│   ├── arm/
+│   │   ├── kinematics.py         <span class="host-c">forward + inverse kinematics from CAD</span>
+│   │   ├── trajectory.py         <span class="host-c">joint, straight-line and bed moves at 4 ms</span>
+│   │   ├── program.py            <span class="host-c">pick-and-place and the demo</span>
+│   │   ├── protocol.py           <span class="host-c">same frames as protocol.hpp</span>
+│   │   └── link.py               <span class="host-c">ArmLink: connect, home, enable, run</span>
+│   ├── examples/                 <span class="host-c">run_demo, joint_bench, export, plots, viewer data</span>
+│   └── tests/test_revb.py        <span class="c">19 pytest tests</span>
+├── <span class="d sim-c">sim/</span>                           <span class="c">physics + whole-cell simulator</span>
+│   ├── joint_plant.hpp           <span class="sim-c">motor, gearbox, sensors, 48 V bus</span>
+│   ├── joint_rig.hpp             <span class="sim-c">one drive on one plant</span>
+│   ├── workcell_model.hpp        <span class="sim-c">masses → gravity torque per axis</span>
+│   ├── workcell.hpp              <span class="sim-c">all 8 drives + cell + CAN bus</span>
+│   ├── sim_host.hpp              <span class="sim-c">C++ copy of link.py for batch runs</span>
+│   ├── cell_sim.cpp              <span class="sim-c">program: real-time or batch</span>
+│   └── j2_bench.cpp              <span class="sim-c">program: J2 bench study</span>
+├── <span class="d sim-c">viewer/</span>                        <span class="c">3D replay in the browser</span>
+│   ├── index.html, motion.json
+│   └── meshes/*.json             <span class="c">11 CAD bodies (base, arm0-6, bed0-2)</span>
+├── <span class="d">docs/</span>
+│   ├── plots/                    <span class="c">demo_axes.png, demo_preview.gif, j2_bench.png</span>
+│   └── results/                  <span class="c">demo_report.txt, j2_bench_report.txt</span>
+└── <span class="d sim-c">tools/</span>
+    ├── check_ports.sh            <span class="c">compile-check both port/ folders</span>
+    ├── export_bodies.py          <span class="c">CAD → viewer meshes</span>
+    └── hal_stub/main.h           <span class="c">fake HAL for that check</span></pre>
+
+<h3>The two files at the top</h3>
+<div class="folder">
+<div class="file">
+  <h4>README.md</h4>
+  <p class="purpose">The run guide for the team.</p>
+  <p>It has the system sketch, a table of the folders, the quick-start commands, the simulator results (demo: 44.8 s, worst following error 0.135° on J3, J2 peak 8.5 A, CAN load 57 %), the bring-up order on real hardware, the no-brakes safety warning, the CAN ID table, local parts notes for Pakistan, and the known gaps. Read it first when you bring up hardware.</p>
+</div>
+<div class="file">
+  <h4>CMakeLists.txt</h4>
+  <p class="purpose">Builds everything that runs on the PC.</p>
+  <div class="tablewrap"><table><thead><tr><th>Target</th><th>Made from</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>joint_core (library)</td><td>joint_drive, params, biss, drv8353</td><td class="why">The joint firmware core, compiled once and reused by tests and simulators.</td></tr>
+  <tr><td>cell_core (library)</td><td>arm_controller, joint_can_drives, protocol</td><td class="why">The cell firmware core, same idea.</td></tr>
+  <tr><td>joint_tests</td><td>tests/test_joint.cpp + joint_core</td><td class="why">Unit and loop tests of one drive.</td></tr>
+  <tr><td>cell_tests</td><td>tests/test_cell.cpp + both cores</td><td class="why">Tests the full cell with 8 simulated drives.</td></tr>
+  <tr><td>cell_sim</td><td>sim/cell_sim.cpp + both cores</td><td class="why">The workcell simulator program.</td></tr>
+  <tr><td>j2_bench</td><td>sim/j2_bench.cpp + joint_core</td><td class="why">The J2 bench study program.</td></tr>
+  </tbody></table></div>
+  <p>It uses C++17 and <code>-Wall -Wextra -Wpedantic -Werror</code>, so any warning stops the build. The STM32 boards are <em>not</em> built here; they are built in STM32CubeIDE.</p>
+</div>
+</div>
+
+<!-- ============================================================ 4 -->
+<section class="folder can" id="common">
+<h2>4. common/ — the CAN protocol</h2>
+<span class="eyebrow">shared by cell-firmware, joint-firmware and sim</span>
+<p>One header file that both sides include. Because the cell and the joints use the <em>same</em> file to pack and unpack frames, the two ends can never disagree about the format.</p>
+
+<div class="file">
+  <h4>common/joint_can.hpp</h4>
+  <p class="purpose">Defines the "PROTEAN-8 joint CAN protocol" (namespace <code>ijp</code>): frame IDs, commands, states, fault bits and the byte layout of every frame.</p>
+  <p>Classic CAN 2.0A, 1 Mbit/s, 11-bit IDs, 8 data bytes, little-endian. The ID is <em>function base + node number</em>. Node 1 to 6 = J1 to J6, node 7 = B, node 8 = C.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it is</th><th class="why">Why it is used</th></tr></thead><tbody>
+  <tr><td>enum Base</td><td>SYNC 0x080, CMD 0x100, STATUS 0x180, TELEM 0x200, PARAM 0x280, PARAM reply 0x300.</td><td class="why">Lower ID = higher priority on CAN, so SYNC wins the bus, then commands, then replies.</td></tr>
+  <tr><td>id(), base_of(), node_of()</td><td>Build an ID from base + node, and split an ID back.</td><td class="why">One place for the ID arithmetic.</td></tr>
+  <tr><td>enum Ctrl</td><td>What the cell asks: Off, Run, Hold, ClearFault.</td><td class="why">3 bits inside the CMD frame.</td></tr>
+  <tr><td>enum State</td><td>Drive states: Boot, Off, Enabling, Running, Holding, Fault, Calibrating, NoCalibration.</td><td class="why">Reported in every STATUS so the cell always knows each drive's state.</td></tr>
+  <tr><td>kFlag…</td><td>Status flags: output encoder OK, motor Hall OK, at limit, current derated.</td><td class="why">Quick health bits in the 4 high bits of STATUS byte 6.</td></tr>
+  <tr><td>enum Fault</td><td>13 fault bits: overcurrent, bus over/under voltage, winding and board temperature, motor encoder, output encoder, CMD timeout, following error, gate driver, calibration, limit, twist.</td><td class="why">Sent in TELEM so the PC can show exactly what went wrong.</td></tr>
+  <tr><td>kCmdTimeoutMs = 20</td><td>If a running drive gets no CMD+SYNC for 20 ms (5 cycles), it holds on its own.</td><td class="why">Safety if the cell controller hangs or the cable breaks.</td></tr>
+  <tr><td>put_i32, get_i16 …, sat16, round32</td><td>Little-endian byte helpers and saturation.</td><td class="why">Same packing on both MCUs and the PC; saturation stops overflow wrap-around.</td></tr>
+  <tr><td>struct Cmd</td><td>Bytes 0-3 target angle (µrad), 4-5 speed feed-forward (mrad/s), 6 torque feed-forward, 7 ctrl + 5-bit sequence.</td><td class="why">The order sent every 4 ms. <code>encode()</code> / <code>decode()</code> do the packing.</td></tr>
+  <tr><td>struct Status</td><td>Output angle (µrad), q current (0.01 A), state + flags, echo of the CMD sequence.</td><td class="why">The answer to every SYNC. The echo proves the drive got this cycle's command.</td></tr>
+  <tr><td>struct Telem</td><td>Fault bits, bus voltage (10 mV), winding + board temperature, twist.</td><td class="why">Slower health data, every 20 ms.</td></tr>
+  <tr><td>ParamOp, put_f32/get_f32</td><td>Read / Write / Save / Calibrate one float parameter by index.</td><td class="why">Tuning and calibration over the same bus, used by <code>joint_bench.py</code>.</td></tr>
+  </tbody></table></div>
+  <p>Bus load: 8 CMD + 1 SYNC + 8 STATUS every 4 ms plus TELEM is about 57 to 58 % of the bus. That leaves room for PARAM frames and retries.</p>
+</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="folder joint" id="joint">
+<h2>5. joint-firmware/ — one motor drive board</h2>
+<span class="eyebrow">STM32G474 + DRV8353S · same code on all 8 boards</span>
+<p>This firmware makes one BLDC motor follow the angle the cell asks for. Each board reads two sensors: Hall sensors on the <strong>motor</strong> (fast, for commutation and speed) and an absolute encoder on the <strong>output</strong> after the gearbox (true joint angle). Which axis it is (J1…C) is only a parameter: the node number.</p>
+
+<h3>core/ — the drive logic (runs on board and on PC)</h3>
+
+<div class="file">
+  <h4>core/foc_math.hpp</h4>
+  <p class="purpose">The small maths building blocks of field-oriented control (FOC). Single precision float, because the G4 FPU is single precision.</p>
+  <div class="tablewrap"><table><thead><tr><th>Function / struct</th><th>What it does</th><th class="why">Why it is used</th></tr></thead><tbody>
+  <tr><td>wrap_pi, wrap_2pi, clampf</td><td>Keep angles in −π…π or 0…2π; limit a value.</td><td class="why">Angles go round and round; without wrapping, errors jump by 2π.</td></tr>
+  <tr><td>clarke(a, b, c)</td><td>3 phase currents → 2 axis (α, β). Amplitude-invariant, uses all 3 shunts.</td><td class="why">Using 3 shunts cancels a common offset error.</td></tr>
+  <tr><td>park(x, sin, cos)</td><td>(α, β) → (d, q) in the rotor frame.</td><td class="why">In the rotor frame the currents are almost constant (DC), so a simple PI can control them. q = torque current, d = should be 0.</td></tr>
+  <tr><td>inv_park, inv_clarke</td><td>Back from (d, q) voltages to α, β and then to 3 phases.</td><td class="why">To turn the controller output into phase voltages.</td></tr>
+  <tr><td>svpwm(v, vbus)</td><td>Phase voltages → 3 duty cycles 0…1, with min/max (zero-sequence) injection.</td><td class="why">Uses about 15 % more of the 48 V than plain sine PWM.</td></tr>
+  <tr><td>struct Pi</td><td>PI controller with clamping anti-windup: the integrator stops when the output is saturated in the same direction.</td><td class="why">Used for d current, q current and speed. Anti-windup stops big overshoot after saturation.</td></tr>
+  <tr><td>struct AnglePll</td><td>Angle-tracking observer: follows the measured Hall angle and gives a smooth angle and speed.</td><td class="why">Raw Hall angle is noisy; differentiating it gives very noisy speed. The PLL gives clean speed for the speed loop.</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="file">
+  <h4>core/joint_drive.hpp</h4>
+  <p class="purpose">Declares the drive class <code>jd::JointDrive</code>, the hardware interface <code>JointHw</code>, and the data it exchanges with the board.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it is</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>kPwmHz 20000, kVelDivider 2, kTickDt 1 ms, kCycleTicks 4</td><td>Loop rates.</td><td class="why">Current 20 kHz, speed 10 kHz, position 1 kHz, CAN cycle 4 ms.</td></tr>
+  <tr><td>struct AdcFrame</td><td>Raw ADC numbers captured at the PWM centre: ia, ib, ic, hall_cos, hall_sin, vbus, 2 NTCs.</td><td class="why">Everything the 20 kHz loop needs, in one struct.</td></tr>
+  <tr><td>struct PwmCmd</td><td>3 duty values + "bridge on" flag.</td><td class="why">The 20 kHz loop's output.</td></tr>
+  <tr><td>class JointHw</td><td>Interface with 6 functions: set_bridge, gate_fault, read_output_encoder, set_chopper, can_send, save.</td><td class="why">The drive only talks to hardware through these. The STM32 port and the simulator each implement them.</td></tr>
+  <tr><td>class JointDrive</td><td>Three entry points: <code>on_pwm()</code>, <code>tick_1khz()</code>, <code>on_can()</code>; plus getters for tests, <code>retune()</code>, <code>bench_current()</code>, <code>start_calibration()</code>.</td><td class="why">The board calls these from three interrupts; all logic is inside.</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="file">
+  <h4>core/joint_drive.cpp</h4>
+  <p class="purpose">The heart of each joint board: control loops, state machine, protection, CAN handling and self-calibration.</p>
+  <div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>JointDrive() / retune()</td><td>Computes gains from the parameters. Current PI: Kp = L·ωc, Ki = R·ωc (1000 Hz). Speed PI from total inertia (rotor + load/ratio²), but capped by <em>rotor-only</em> inertia × 150 Hz. Position gain kept 3× below the speed loop.</td><td class="why">Gains come from physics, so changing R, L, Kt or inertia re-tunes everything. The cap stops the motor "hunting" inside the gearbox backlash, where it feels only its own inertia.</td></tr>
+  <tr><td>on_pwm(adc, out)</td><td>20 kHz. (1) Filter bus voltage and temperatures. (2) At boot, average 2000 samples to learn current-sensor offsets. (3) Currents → overcurrent trip. (4) Hall sin/cos → corrected angle with offsets, gains, skew → <code>atan2</code> → electrical angle; PLL; count whole electrical turns to get motor angle; add 1.5-sample delay compensation. (5) Clarke + Park → id, iq. (6) Every 2nd call: speed PI → iq_ref. (7) d and q PI with decoupling and back-EMF feed-forward, limit to the voltage circle. (8) inv Park → SVPWM → duty.</td><td class="why">This is FOC. It turns "give me this torque" into the right 3 phase voltages at the right rotor angle.</td></tr>
+  <tr><td>current_limit()</td><td>Peak limit normally; falls to continuous limit when the i²t heat estimate is full; lowered further above 100 °C winding.</td><td class="why">Lets the motor push hard for short moves without cooking the winding.</td></tr>
+  <tr><td>tick_1khz(now)</td><td>1 kHz. Temperature, bus over/under voltage, gate-driver fault checks; brake chopper on above 54 V, off below 52 V; i²t update; read output encoder; motor-side angle = motor / ratio + offset; then the state machine (below).</td><td class="why">Slower jobs that do not need 20 kHz.</td></tr>
+  <tr><td>State machine (in tick_1khz)</td><td><b>Boot</b> → Off (or NoCalibration). <b>Off</b>: on Run/Hold, line up motor angle with output encoder, bridge on → <b>Enabling</b> (30 ms settle) → <b>Running</b> or <b>Holding</b>. <b>Running</b>: interpolate target over 4 ticks, up to 2 ms of extrapolation if SYNC is late, position loop, following and limit checks. Timeout 20 ms → Holding. <b>Holding</b>: brake the target at a_max, then hold still with bridge on. <b>Fault</b>: bridge off. <b>Calibrating</b>: calibration_step().</td><td class="why">Clear, separate behaviour for each situation. Holding instead of switching off matters because Rev B has no brakes.</td></tr>
+  <tr><td>position_loop()</td><td>Dual-loop position control. Main loop uses the motor-side angle (fast, smooth). A slow 1 Hz integrator <code>corr_</code> adds the difference to the output encoder (max 1°). Output = speed request in motor rad/s. Also adds torque feed-forward and checks twist.</td><td class="why">The motor sensor is fast but sees backlash and gearbox twist; the output encoder is the truth but is behind the backlash. Combining them gives a stable loop that still ends at the true angle.</td></tr>
+  <tr><td>read_output()</td><td>Read BiSS encoder, apply zero and sign, keep the angle continuous across ±180°. 3 bad reads in a row → output encoder fault.</td><td class="why">The C axis turns ±180°, so the angle must not jump.</td></tr>
+  <tr><td>fault(bits)</td><td>Store fault bits. Any fault except CMD timeout switches the bridge off and goes to Fault.</td><td class="why">CMD timeout is a "soft" fault: the drive keeps holding. Real faults stop the motor.</td></tr>
+  <tr><td>on_can(id, data)</td><td>CMD for this node → stored as <em>pending</em>. SYNC → pending becomes <em>active</em>, start a new 4 ms segment, send STATUS, and every 5th SYNC send TELEM. PARAM → handle_param.</td><td class="why">The SYNC makes all 8 drives take their new target at the same moment, so the arm moves in a coordinated way.</td></tr>
+  <tr><td>send_status(), send_telem()</td><td>Pack Status / Telem and send.</td><td class="why">Feedback to the cell.</td></tr>
+  <tr><td>handle_param(d)</td><td>Read / write any parameter by index; identity (node, family, serial) only with bridge off; save to flash only with bridge off; start calibration only from Off.</td><td class="why">Safe tuning over CAN.</td></tr>
+  <tr><td>start_calibration(), calibration_step()</td><td>About 13 s. Pull the rotor to angle 0 with d current, sweep 2 electrical turns forward (find Hall min/max → offsets and gains), 2 more forward and 2 back (find Hall direction and commutation offset, averaged both ways to cancel lag), check the gear ratio and direction with the output encoder (must be within 15 %), check that the fit is clean (resultant ≥ 0.95).</td><td class="why">Every motor and Hall mount is slightly different. Calibration measures this, so nobody has to type numbers by hand. Do it with J2/J3 supported.</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="file">
+  <h4>core/params.hpp</h4>
+  <p class="purpose">Every number that describes one joint, in one struct <code>jd::Params</code> (only floats).</p>
+  <p>Groups: identity (node, family, serial), motor (pole pairs, R, L, Kt, rotor inertia, current limits), reducer (ratio, direction, efficiency, load inertia), loop bandwidths, limits and protection (soft limits, following and twist limits, temperatures, bus voltages, chopper levels), output encoder (bits, sign, zero) and Hall sensor calibration (offsets, gains, skew, direction, electrical offset, calibrated flag).</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it is</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>static_assert "only floats"</td><td>Checks the struct is a plain array of floats.</td><td class="why">So a parameter can be addressed by its index over CAN.</td></tr>
+  <tr><td>param_ptr(p, index)</td><td>Pointer to parameter number <code>index</code>.</td><td class="why">Used by PARAM read/write.</td></tr>
+  <tr><td>struct StoredParams</td><td>magic "IJD2", version, Params, CRC32.</td><td class="why">What is written in the last flash page. A bad CRC means "not calibrated" and the drive will not enable.</td></tr>
+  <tr><td>defaults_for(node)</td><td>Starting values for each axis.</td><td class="why">A new board with empty flash still knows its family and limits.</td></tr>
+  <tr><td>kAmpsPerCount, kBusDivider</td><td>ADC scaling: 2 mΩ shunt × 20 V/V amplifier, 210k/10k bus divider.</td><td class="why">Converts ADC counts to amps and volts. Must match the PCB.</td></tr>
+  <tr><td>ntc_celsius, ntc_counts</td><td>10k B3950 NTC conversion and its inverse.</td><td class="why">Temperature from the ADC; the inverse is for the simulator.</td></tr>
+  </tbody></table></div>
+  <div class="note warn"><p><strong>Measure before trusting.</strong> R, L and Kt are design estimates. Measure them on the bench and write the real values, then <code>retune()</code> recomputes the gains.</p></div>
+</div>
+
+<div class="file">
+  <h4>core/params.cpp</h4>
+  <p class="purpose">Implements the parameter helpers and holds the Rev B design data tables.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>crc32(), seal(), valid()</td><td>Standard CRC-32; set it; check magic, version and CRC.</td><td class="why">Detects a half-written or empty flash page.</td></tr>
+  <tr><td>kFamily[4]</td><td>H, M, S, W cartridges: ratio 29/25/19/17, efficiency, Kt, R, L, rotor inertia, current limits.</td><td class="why">Four motor sizes, one table.</td></tr>
+  <tr><td>kAxis[8]</td><td>For J1…C: family, load inertia, ± limit, speed, acceleration, torque feed-forward scale.</td><td class="why">From the CAD analysis.</td></tr>
+  <tr><td>defaults_for(node)</td><td>Combines the two tables. Heavy axes (load inertia &gt; 0.5 kg·m²: J1, J2, J3) get a gentler loop (6 Hz position, 30 Hz speed).</td><td class="why">Heavy axes have low structural resonance (10 to 15 Hz); a softer loop avoids shaking them.</td></tr>
+  <tr><td>ntc_celsius()</td><td>Shorted sensor reads 200 °C, open sensor reads −60 °C.</td><td class="why">A broken sensor makes a fault instead of a fake normal value.</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="file">
+  <h4>core/biss.hpp / biss.cpp</h4>
+  <p class="purpose">Decodes the BiSS-C frame from the absolute output encoder (for example RLS AksIM-2).</p>
+  <p>Frame: ack (0s) · start 1 · CDS 0 · position bits (20) · nE · nW · CRC6 (inverted).</p>
+  <div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>biss_crc6(bits, n)</td><td>CRC with polynomial x⁶ + x + 1.</td><td class="why">Rejects a corrupted reading.</td></tr>
+  <tr><td>biss_parse(rx, n, bits)</td><td>Skips idle 1s and ack 0s, finds start, reads position + 2 status bits, checks CRC. Returns ok, position, error, warning.</td><td class="why">The port clocks the encoder with SPI and hands the raw bytes here.</td></tr>
+  <tr><td>biss_build(...)</td><td>Makes a frame like an encoder would.</td><td class="why">For tests: build → parse must give the same number.</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="file">
+  <h4>core/drv8353.hpp / drv8353.cpp</h4>
+  <p class="purpose">Makes the SPI words that set up the TI DRV8353S gate driver.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>write_word, read_word</td><td>16-bit SPI word: bit 15 read, bits 14-11 address, 10-0 data.</td><td class="why">The chip's SPI format.</td></tr>
+  <tr><td>struct Settings</td><td>6×PWM mode, gate currents, dead time, overcurrent mode and level, current-sense gain 20 V/V, VREF/2 reference.</td><td class="why">Must match the PCB (20 V/V is also in params.hpp).</td></tr>
+  <tr><td>config_words(s)</td><td>6 words: unlock, driver control, low-side gate, OCP, CSA, lock.</td><td class="why">The port writes them and reads every register back.</td></tr>
+  </tbody></table></div>
+  <div class="note"><p>Check each register field against data sheet SLVSDY6 for the exact part you buy before the first power-up.</p></div>
+</div>
+
+<h3>port/stm32g4/ — board glue</h3>
+<div class="file">
+  <h4>port/stm32g4/app.h</h4>
+  <p class="purpose">Two C functions for CubeMX's <code>main.c</code>: <code>app_init()</code> in USER CODE 2 and <code>app_loop()</code> in the main loop.</p>
+</div>
+<div class="file">
+  <h4>port/stm32g4/app.cpp</h4>
+  <p class="purpose">Connects <code>JointDrive</code> to the real STM32G4 peripherals. Not yet built or run on a board.</p>
+  <div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>flash_load / flash_save</td><td>Read / erase + write the last 2 KB flash page.</td><td class="why">Keeps calibration after power-off.</td></tr>
+  <tr><td>drv_xfer, drv_configure</td><td>SPI3 transfer; write the DRV8353S words and read them back.</td><td class="why">If read-back fails, <code>g_drv_ok</code> stays false and the bridge never turns on.</td></tr>
+  <tr><td>biss_read</td><td>SPI2 clocks 10 bytes (80 clocks, 2.5 MHz, about 32 µs) and calls biss_parse.</td><td class="why">Output encoder read every 1 ms.</td></tr>
+  <tr><td>class G4Hw : JointHw</td><td>set_bridge (TIM1 MOE on/off), gate_fault (nFAULT pin or bad set-up), read encoder, chopper pin, FDCAN send, flash save.</td><td class="why">The real implementation of the drive's interface.</td></tr>
+  <tr><td>node_from_jumpers()</td><td>3 solder jumpers → node 1…8.</td><td class="why">Only used when flash is empty, so a blank board knows which axis it is.</td></tr>
+  <tr><td>HAL_ADCEx_InjectedConvCpltCallback</td><td>Priority 0. TIM1 at its peak triggers ADC1+ADC2; this reads 8 values, calls <code>on_pwm</code>, writes CCR1..3. DEBUG pin high while it runs.</td><td class="why">The 20 kHz loop. Sampling at the PWM centre gives clean current readings.</td></tr>
+  <tr><td>HAL_TIM_PeriodElapsedCallback</td><td>TIM6 1 kHz: calls <code>tick_1khz</code>, refreshes the watchdog only if the current loop is healthy.</td><td class="why">The 1 kHz loop + watchdog.</td></tr>
+  <tr><td>HAL_FDCAN_RxFifo0Callback</td><td>Reads every waiting frame and calls <code>on_can</code>.</td><td class="why">Same priority as TIM6, so these two never interrupt each other.</td></tr>
+  <tr><td>app_init()</td><td>Load params (or defaults), set up DRV8353S, CAN filters (only SYNC, own CMD, own PARAM), create the drive, calibrate + start ADCs, start PWM with outputs off, start CAN and TIM6.</td><td class="why">Start-up order matters: drive exists before interrupts start.</td></tr>
+  <tr><td>app_loop()</td><td>LED only: slow blink OK, fast blink gate driver set-up failed, on = fault.</td><td class="why">All real work runs in interrupts.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>port/stm32g4/README.md</h4>
+  <p class="purpose">Exact CubeMX settings and first power-up steps for the joint board.</p>
+  <p>TIM1 centre-aligned 20 kHz (period 4250 at 170 MHz) with 200 ns dead time and CH4 as ADC trigger; ADC1/ADC2 injected ranks; FDCAN 1 Mbit/s timing; SPI3 mode 1 for the DRV; SPI2 mode 3 for BiSS; TIM6 1 kHz; IWDG about 100 ms; GPIO names; NVIC priorities; linker script change to free the last flash page; then the bench steps (current-limited supply, gate driver check, calibration, measure R/L/Kt, save).</p>
+</div>
+
+<h3>tests/</h3>
+<div class="file">
+  <h4>tests/test_joint.cpp</h4>
+  <p class="purpose">175 checks of the joint drive on the PC, using the plant models from <code>sim/</code>.</p>
+  <div class="tablewrap"><table><thead><tr><th>Test</th><th>What it proves</th></tr></thead><tbody>
+  <tr><td>test_math</td><td>Clarke/Park round trips, SVPWM range, PI anti-windup, angle wrap.</td></tr>
+  <tr><td>test_codecs</td><td>CMD / STATUS / TELEM / PARAM pack and unpack correctly; flash CRC.</td></tr>
+  <tr><td>test_biss_and_drv</td><td>BiSS build → parse, bad CRC rejected; DRV8353S words.</td></tr>
+  <tr><td>test_boot_and_calibration</td><td>Offsets measured, calibration finds the true Hall offsets, direction, commutation offset and gear sign.</td></tr>
+  <tr><td>test_current_loop</td><td>Current step reaches the target quickly.</td></tr>
+  <tr><td>test_tracking_under_gravity</td><td>Follows a move with gravity load, small following error.</td></tr>
+  <tr><td>test_cmd_timeout_holds</td><td>Losing CMDs makes the drive hold, not drop.</td></tr>
+  <tr><td>test_faults</td><td>Overcurrent, temperature, bus voltage, encoder, following, limit and twist faults trip and clear.</td></tr>
+  <tr><td>test_regen_chopper</td><td>Braking energy raises the bus; chopper switches on and keeps it below the trip.</td></tr>
+  <tr><td>test_status_frames</td><td>STATUS and TELEM contents on the bus.</td></tr>
+  </tbody></table></div>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="folder cell" id="cellfw">
+<h2>6. cell-firmware/ — the cell controller</h2>
+<span class="eyebrow">STM32H743 (Nucleo-H743ZI2) · one per workcell</span>
+<p>The cell controller is the "traffic police" between the PC and the 8 drives. It does no heavy maths. It keeps a buffer of points, sends them on time, and watches safety all the time.</p>
+
+<h3>core/</h3>
+<div class="file">
+  <h4>core/config.hpp</h4>
+  <p class="purpose">Cell-wide constants in one place.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Value</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>kJoints</td><td>8</td><td class="why">J1..J6, B, C.</td></tr>
+  <tr><td>kTickHz, kCycleTicks, kStatusTicks</td><td>1000, 4, 20</td><td class="why">1 ms tick, 4 ms CAN cycle, 20 ms status to PC.</td></tr>
+  <tr><td>kPointCapacity</td><td>256</td><td class="why">1.024 s of motion buffered. Must match POINT_CAPACITY in link.py.</td></tr>
+  <tr><td>kActiveJoints</td><td>0xFF</td><td class="why">Which axes are wired. For the J2-only bench use 0x02.</td></tr>
+  <tr><td>Timeouts</td><td>drive 20 ms, boot grace 1.5 s, enable 2 s, PC 500 ms, encoder 3 ticks</td><td class="why">How long silence is allowed before a fault.</td></tr>
+  <tr><td>kJointConfig[8]</td><td>node, min/max angle, max step per 4 ms, max following 1.5°</td><td class="why">Checks every point and every measurement. Same limits as kinematics.py.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>core/drives.hpp</h4>
+  <p class="purpose">The interface <code>arm::Drives</code>: what the controller needs from 8 drives, without saying how.</p>
+  <p>Functions: <code>begin, poll, ready, alive, position, position_valid, running, holding, faulted, fault_bits, current, winding_temp, command, send</code>, and the enum <code>DriveCommand</code> (Off, Run, Hold, ClearFault).</p>
+  <p class="links"><b>Why:</b> the controller is written against this interface, so the drives could later be replaced (for example by AC servos on CANopen) without touching <code>arm_controller.cpp</code>.</p>
+</div>
+<div class="file">
+  <h4>core/joint_can_drives.hpp / .cpp</h4>
+  <p class="purpose">Implements <code>Drives</code> using the PROTEAN-8 CAN protocol.</p>
+  <div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>class CanPort</td><td>Interface: send(id, data, len), receive(...).</td><td class="why">FDCAN on the board, SimCan in the simulator.</td></tr>
+  <tr><td>begin(mask, now)</td><td>Remember active axes, clear state.</td><td class="why">Start of boot grace time.</td></tr>
+  <tr><td>poll(now)</td><td>Read all waiting frames; STATUS → status_[j] + time stamp; TELEM → telem_[j].</td><td class="why">Called every 1 ms tick.</td></tr>
+  <tr><td>ready()</td><td>True when every active drive has reported and left Boot.</td><td class="why">Cell leaves its own Boot state.</td></tr>
+  <tr><td>alive(j, now)</td><td>Heard from drive j in the last 20 ms (or still inside the 1.5 s boot grace).</td><td class="why">Detects a dead board or broken cable.</td></tr>
+  <tr><td>faulted(j)</td><td>State is Fault or NoCalibration.</td><td class="why">An uncalibrated drive must never be used.</td></tr>
+  <tr><td>command(j, cmd, target, vel)</td><td>Fill the CMD for drive j.</td><td class="why">Prepared first, sent together.</td></tr>
+  <tr><td>send(now)</td><td>Send 8 CMD frames with the same sequence number, then one SYNC.</td><td class="why">All drives switch to the new target at the same moment.</td></tr>
+  <tr><td>param(j, op, index, value)</td><td>Send a PARAM frame.</td><td class="why">Tuning through the cell.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>core/arm_controller.hpp / .cpp</h4>
+  <p class="purpose">The cell's brain: state machine, point buffer, PC commands and safety.</p>
+  <p>States: <b>Boot</b> (waiting for drives) → <b>Disabled</b> → (HOME, ENABLE) → <b>Enabling</b> → <b>Ready</b> ⇄ <b>Moving</b>, and <b>Fault</b> from anywhere.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>class Io, HostOut</td><td>Interfaces: e-stop input, 48 V input, brake output, gripper; write bytes to the PC.</td><td class="why">Board pins or simulator.</td></tr>
+  <tr><td>start(now)</td><td>Brakes engaged, gripper open, drives.begin.</td><td class="why">Safe start.</td></tr>
+  <tr><td>tick(now)</td><td>Every 1 ms: poll drives, Boot → Disabled when ready, update measured angles (inactive axes copy the command), check_safety; every 4th tick run_cycle; every 20th send_status.</td><td class="why">The main heartbeat.</td></tr>
+  <tr><td>check_safety(now)</td><td>E-stop; 48 V lost while energised; drive silent; drive faulted (and bus-voltage fault); encoder bad 3 ticks; while moving: outside limits + 2°, following error &gt; 1.5°; PC silent &gt; 500 ms while moving.</td><td class="why">Any of these → raise_fault.</td></tr>
+  <tr><td>raise_fault(bits)</td><td>Set FAULT, empty the buffer, mark all drives to <b>hold</b> (if they were energised).</td><td class="why">No brakes on Rev B: holding is safer than letting go.</td></tr>
+  <tr><td>run_cycle(now)</td><td>Enabling → Ready when all drives run (2 s timeout). In Ready/Moving: pop one point into cmd_. If buffer empty while still moving (step &gt; 0.0001 rad) → underrun fault; else back to Ready. Then command_drives + send.</td><td class="why">One point per 4 ms; underrun means the PC was too slow, which is unsafe mid-motion.</td></tr>
+  <tr><td>command_drives()</td><td>Speed feed-forward = (cmd − previous)/4 ms. Run in Enabling/Ready/Moving; Hold in Fault; Off or Hold in Boot/Disabled; ClearFault for 2 cycles after CLEAR_FAULT. When not driving, cmd follows the measured angle.</td><td class="why">So enabling starts exactly where the arm is (no jump).</td></tr>
+  <tr><td>on_host_bytes()</td><td>Feeds each byte to the parser; complete frames go to handle_frame.</td><td class="why">USB data arrives in random chunks.</td></tr>
+  <tr><td>handle_frame(f)</td><td>PING; ENABLE (only Disabled, all homed, 48 V on); DISABLE (all off); HOME (mask, needs valid encoders, no motion); POINTS (only Ready/Moving, checks count, size, room, every angle against limits and max step); STOP (empty buffer); CLEAR_FAULT (not while e-stop pressed); GRIPPER. Each gets an ACK with a result code.</td><td class="why">Bad points are refused before they reach the motors.</td></tr>
+  <tr><td>send_status()</td><td>96-byte payload: state, faults, free buffer, homed mask, inputs, drive-fault mask, 8 measured, 8 commanded, 8 currents, 8 temperatures.</td><td class="why">Everything the PC needs, every 20 ms.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>core/protocol.hpp / protocol.cpp</h4>
+  <p class="purpose">The PC ⇄ cell message format, the C++ twin of <code>host/arm/protocol.py</code>.</p>
+  <pre><code>0xA5 0x5A | type u8 | seq u8 | length u16 | payload | crc16 u16     (little-endian)</code></pre>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>enum Msg</td><td>PING 01, ENABLE 02, DISABLE 03, HOME 04, POINTS 05, STOP 06, CLEAR_FAULT 07, GRIPPER 08; ACK 81, STATUS 82.</td><td class="why">The command set.</td></tr>
+  <tr><td>enum Result, State, Fault</td><td>ACK result codes; cell states; 10 cell fault bits.</td><td class="why">Shared meaning with Python.</td></tr>
+  <tr><td>crc16()</td><td>CRC-16/CCITT-FALSE (poly 0x1021, start 0xFFFF).</td><td class="why">A noisy USB byte is caught and the frame dropped.</td></tr>
+  <tr><td>class Parser, feed(byte)</td><td>Small state machine: sync1 → sync2 → header → payload → CRC.</td><td class="why">Finds frames in a byte stream and recovers after garbage.</td></tr>
+  <tr><td>encode()</td><td>Build a frame with header and CRC.</td><td class="why">For ACK and STATUS.</td></tr>
+  <tr><td>kMaxPointsPerFrame 24</td><td>24 × 8 axes × 4 bytes = 768 bytes.</td><td class="why">Fits the 1024-byte payload limit.</td></tr>
+  </tbody></table></div>
+</div>
+
+<h3>port/stm32h7/</h3>
+<div class="file">
+  <h4>port/stm32h7/app.h, app.cpp</h4>
+  <p class="purpose">Connects <code>ArmController</code> to the Nucleo-H743ZI2. Not yet built or run on a board.</p>
+  <div class="tablewrap"><table><thead><tr><th>Part</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>FdcanPort : CanPort</td><td>FDCAN1 send and receive.</td><td class="why">The real CAN bus.</td></tr>
+  <tr><td>BoardIo : Io</td><td>E-stop and 48 V inputs through PC817 optos (low = on), brake output, gripper servo PWM on TIM3.</td><td class="why">The real I/O.</td></tr>
+  <tr><td>UART rings + tx_kick, UartHost</td><td>4 KB receive ring filled by the USART3 interrupt; 4 KB transmit ring sent by interrupt.</td><td class="why">Interrupts only move bytes; logic stays in the main loop.</td></tr>
+  <tr><td>HAL_TIM_PeriodElapsedCallback</td><td>TIM6 1 kHz: only sets <code>tick_due</code> (counts missed ticks).</td><td class="why">The controller never runs from two places at once.</td></tr>
+  <tr><td>app_init()</td><td>CAN filter 0x180..0x37F (drive replies), start CAN, gripper PWM, UART receive, TIM6; <code>g_ctl.start()</code>.</td><td class="why">Start-up.</td></tr>
+  <tr><td>app_loop()</td><td>Move received bytes into the controller; when tick_due, call <code>tick()</code>; refresh watchdog; LED.</td><td class="why">If the H7 hangs, the watchdog resets it and the drives hold on their own after 20 ms.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>port/stm32h7/README.md</h4>
+  <p class="purpose">CubeMX settings for the cell board: FDCAN1 (PD0/PD1, 1 Mbit/s, 64 RX elements), USART3 921600 on the ST-LINK USB, TIM6 1 kHz, TIM3 servo PWM, IWDG about 50 ms, e-stop and power inputs (PF13, PF14), brake output PF12; CAN wiring (120 Ω at both ends); how to add the code.</p>
+</div>
+
+<h3>tests/</h3>
+<div class="file">
+  <h4>tests/test_cell.cpp</h4>
+  <p class="purpose">69 checks on the full simulated workcell (real cell code + 8 real drive codes + physics).</p>
+  <div class="tablewrap"><table><thead><tr><th>Test</th><th>What it proves</th></tr></thead><tbody>
+  <tr><td>test_startup</td><td>Boot → Disabled → HOME → ENABLE → Ready without the arm moving.</td></tr>
+  <tr><td>test_move_all_axes</td><td>All 8 axes follow a move within limits.</td></tr>
+  <tr><td>test_point_checks</td><td>Points outside limits or with too big a step are refused.</td></tr>
+  <tr><td>test_underrun_holds</td><td>Running out of points while moving → fault, drives hold.</td></tr>
+  <tr><td>test_estop</td><td>E-stop → fault and hold; cannot clear while pressed.</td></tr>
+  <tr><td>test_can_and_drive_faults</td><td>Silent drive or drive fault → cell fault; others hold.</td></tr>
+  <tr><td>test_disable_and_host_timeout</td><td>DISABLE turns all off; PC silence during a move → fault.</td></tr>
+  </tbody></table></div>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="folder host" id="host">
+<h2>7. host/ — the PC side in Python</h2>
+<span class="eyebrow">Python 3.10+ · numpy</span>
+<p>The PC is the "planner". All the heavy geometry is here, because a PC has plenty of power and is easy to change.</p>
+
+<div class="file">
+  <h4>requirements.txt</h4>
+  <p class="purpose">numpy (maths), matplotlib (plots), pytest (tests), pyserial (USB to the cell), python-can (only for joint_bench.py).</p>
+</div>
+
+<h3>arm/ — the library</h3>
+<div class="file">
+  <h4>arm/__init__.py</h4>
+  <p class="purpose">Empty. It only marks <code>arm</code> as a Python package so <code>from arm import kinematics</code> works.</p>
+</div>
+<div class="file">
+  <h4>arm/kinematics.py</h4>
+  <p class="purpose">Geometry of the arm and bed, taken straight from the CAD axis frames. Units: metres and radians.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>_ARM_AXES_MM, _BED_AXES_MM, _FLANGE0_MM</td><td>A point and a direction for each joint axis, and the flange pose at zero.</td><td class="why">The CAD data. No Denavit-Hartenberg conversion needed.</td></tr>
+  <tr><td>LIMITS, VMAX, AMAX, GEAR_RATIO</td><td>Joint limits, sizing speeds and accelerations.</td><td class="why">Same as the firmware limits.</td></tr>
+  <tr><td>rot(), screw()</td><td>Rotation about an axis (Rodrigues); rigid motion about a line.</td><td class="why">Building blocks of "product of exponentials" kinematics.</td></tr>
+  <tr><td>arm_body_poses(q), bed_body_poses()</td><td>Pose of each body for given angles.</td><td class="why">Used by forward kinematics and the 3D viewer.</td></tr>
+  <tr><td>flange(q), forward(q, tool)</td><td>Pose of the tool face; pose of the tool tip (TCP, default 70 mm tool).</td><td class="why">Forward kinematics: angles → where the tool is.</td></tr>
+  <tr><td>platter(qb)</td><td>Pose of the bed's top surface for B, C.</td><td class="why">So moves can be planned on the part.</td></tr>
+  <tr><td>jacobian(q)</td><td>6×6 matrix: joint speeds → tool speed.</td><td class="why">Used by refine() and tests.</td></tr>
+  <tr><td>_wrist_angles, _closed_form</td><td>Analytic inverse kinematics: wrist centre → J1 (2 options), elbow up/down (2), wrist flip (2) → up to 8 answers.</td><td class="why">Exact and fast; no iteration.</td></tr>
+  <tr><td>inverse_all, inverse, track</td><td>Keep answers inside limits; pick the one closest to the previous angles (weighted); try J6 ± one turn.</td><td class="why">Picking the nearest answer stops sudden jumps between branches.</td></tr>
+  <tr><td>refine()</td><td>Newton steps with the Jacobian.</td><td class="why">For later, when calibration changes the geometry slightly.</td></tr>
+  <tr><td>tool_down_pose, tool_pose_on_platter</td><td>Make common target poses.</td><td class="why">Convenience for programs.</td></tr>
+  <tr><td>READY, Workcell</td><td>Ready pose; helper class for 8-axis angles.</td><td class="why">Start pose of the demo and simulator.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>arm/trajectory.py</h4>
+  <p class="purpose">Turns "go there" into a list of 8 angles every 4 ms (DT = 0.004 s).</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>_quintic(τ)</td><td>Smooth 0→1 curve: 10τ³ − 15τ⁴ + 6τ⁵.</td><td class="why">Zero speed and zero acceleration at both ends, so no jerk at start and stop.</td></tr>
+  <tr><td>class Trajectory</td><td>Times, angles, gripper events, labels; <code>then()</code> joins moves, <code>check_limits()</code>.</td><td class="why">One object for a whole program.</td></tr>
+  <tr><td>hold(q, s)</td><td>Stay still.</td><td class="why">Pauses, gripper time.</td></tr>
+  <tr><td>joint_move(q0, q1)</td><td>All axes start and stop together; time from the slowest axis.</td><td class="why">Fastest safe move when the path shape does not matter.</td></tr>
+  <tr><td>_slerp, _interp_pose</td><td>Interpolate position in a line and rotation smoothly.</td><td class="why">For straight-line tool moves.</td></tr>
+  <tr><td>_sampled()</td><td>Sample the path, IK at each 4 ms point; if any axis is too fast, stretch the time and try again (up to 8 times).</td><td class="why">Guarantees every trajectory is safe to send.</td></tr>
+  <tr><td>linear_move()</td><td>Tool in a straight world line; bed still.</td><td class="why">Approach, lift.</td></tr>
+  <tr><td>platter_move()</td><td>Tool in a straight line <em>on the platter</em> while the bed tilts/turns.</td><td class="why">Coordinated 8-axis motion.</td></tr>
+  <tr><td>platter_path()</td><td>Follow any path on the platter while the bed follows its own path.</td><td class="why">Tracing a circle on a turning part.</td></tr>
+  <tr><td>DEFAULT_VMAX/AMAX = 70 %</td><td>Start below the sizing speeds.</td><td class="why">Raise after bench tests.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>arm/program.py</h4>
+  <p class="purpose">Ready-made jobs built from the moves.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th></tr></thead><tbody>
+  <tr><td>PickSettings</td><td>Approach height 60 mm, gripper time 0.4 s, down speed 40 mm/s.</td></tr>
+  <tr><td>on_platter(x, y, h)</td><td>Tool pose in the platter frame.</td></tr>
+  <tr><td>pick_and_place()</td><td>Above part → open → down → close → lift → carry → down → open → lift.</td></tr>
+  <tr><td>demo_program()</td><td>The 44.8 s demo: pick at the rim, place at centre, bed tilts 20° and turns 90° with the tool kept over the part, trace a 50 mm circle while C turns back, return to ready.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>arm/protocol.py</h4>
+  <p class="purpose">Python twin of <code>cell-firmware/core/protocol.hpp</code>. Change both together.</p>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>What it does</th></tr></thead><tbody>
+  <tr><td>Msg, Result, State, Fault</td><td>Same numbers as the C++ enums.</td></tr>
+  <tr><td>crc16(), encode()</td><td>Build a frame with CRC.</td></tr>
+  <tr><td>points_payload(rows)</td><td>1 to 24 rows → count byte + int32 µrad × 8 per row.</td></tr>
+  <tr><td>Status.from_payload()</td><td>Unpacks the 96-byte STATUS (<code>&lt;BHHBBB8i8i8h8b</code>).</td></tr>
+  <tr><td>Parser.feed(bytes)</td><td>Finds frames, checks CRC, returns (type, seq, payload).</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>arm/link.py</h4>
+  <p class="purpose"><code>ArmLink</code>: the one class you use to drive the cell, real or simulated.</p>
+  <div class="tablewrap"><table><thead><tr><th>Method</th><th>What it does</th><th class="why">Why</th></tr></thead><tbody>
+  <tr><td>ArmLink.serial(port)</td><td>Open the USB serial port at 921600.</td><td class="why">Real board.</td></tr>
+  <tr><td>ArmLink.simulator(path)</td><td>Start <code>cell_sim</code> and talk through its stdin/stdout.</td><td class="why">Same code path without hardware.</td></tr>
+  <tr><td>poll()</td><td>Read bytes; keep <code>self.status</code> fresh; collect ACKs.</td><td class="why">Called in every wait loop.</td></tr>
+  <tr><td>_command(), _check()</td><td>Send and wait for the matching ACK (1 s), raise if refused.</td><td class="why">Every command is confirmed.</td></tr>
+  <tr><td>wait_for(cond)</td><td>Wait for a status condition, PING every 100 ms.</td><td class="why">The ping keeps the cell's 500 ms PC watchdog happy.</td></tr>
+  <tr><td>home, enable, disable, stop, clear_fault, gripper</td><td>One command each.</td><td class="why">Simple API.</td></tr>
+  <tr><td>run(traj)</td><td>Stream points in chunks of up to 24, using buffer_free from STATUS (keeps 8 spare). At each gripper event, wait for the arm to finish, then open/close.</td><td class="why">Keeps the 256-point buffer full so there is never an underrun.</td></tr>
+  </tbody></table></div>
+</div>
+
+<h3>examples/ — scripts you run</h3>
+<div class="file">
+  <h4>examples/run_demo.py</h4>
+  <p class="purpose">Runs the demo. No argument = simulator; <code>--port /dev/ttyACM0</code> (or COM5) = the real cell. Steps: clear fault, HOME, check pose, ENABLE, move to start, stream, report.</p>
+</div>
+<div class="file">
+  <h4>examples/joint_bench.py</h4>
+  <p class="purpose">Talks to <em>one</em> joint board over a USB-CAN adapter (CANable / candleLight) with python-can.</p>
+  <p>Commands: <code>status</code>, <code>get all</code>, <code>set name value</code>, <code>calibrate</code>, <code>save</code>. <code>param_names()</code> reads the field order straight from <code>params.hpp</code>, so the names never drift. It sends SYNC but never CMD, so the bridge never turns on from this tool.</p>
+</div>
+<div class="file">
+  <h4>examples/export_program.py</h4>
+  <p class="purpose">Plans the demo and writes it as CSV (t, q1..q8, grip) for <code>cell_sim --run</code>. Shifts the gripper column by one point so it changes before the next move.</p>
+</div>
+<div class="file">
+  <h4>examples/make_viewer_data.py</h4>
+  <p class="purpose">Turns a simulator log into <code>viewer/motion.json</code> (every 5th row, from READY on), with step labels from the plan. The viewer shows what the simulated motors really did, not the plan.</p>
+</div>
+<div class="file">
+  <h4>examples/plot_runs.py</h4>
+  <p class="purpose">Makes <code>docs/plots/demo_axes.png</code> (angles, following error, currents, CAN) and <code>j2_bench.png</code> from the logs.</p>
+</div>
+
+<h3>tests/</h3>
+<div class="file">
+  <h4>tests/test_revb.py</h4>
+  <p class="purpose">19 pytest tests: zero pose matches CAD, FK matches the CAD study, IK finds the CAD solution, random IK round trips, Jacobian vs finite difference, platter frame, bed reach, joint move limits, platter move tracking, demo is valid, frame round trip, STATUS layout, and a live move on the simulator through <code>ArmLink</code>.</p>
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="folder sim" id="sim">
+<h2>8. sim/ — the simulator</h2>
+<span class="eyebrow">C++ physics · runs the real firmware code</span>
+<p>The simulator replaces the boards, motors and the arm with models. The firmware code does not know the difference, because the models implement the same interfaces (<code>JointHw</code>, <code>CanPort</code>, <code>Io</code>, <code>HostOut</code>).</p>
+
+<div class="file">
+  <h4>sim/joint_plant.hpp</h4>
+  <p class="purpose">Physics of one joint, and it implements <code>JointHw</code>.</p>
+  <div class="tablewrap"><table><thead><tr><th>Part</th><th>What it models</th></tr></thead><tbody>
+  <tr><td>struct Bus</td><td>Shared 48 V link: one-way supply (cannot take regen), 4 mF capacitors, 8 Ω chopper resistor.</td></tr>
+  <tr><td>struct PlantConfig, plant_for()</td><td>True motor, gear and sensor values per axis. Hall offsets, commutation offset and gear direction are <em>deliberately different</em> from the firmware defaults, so calibration has something real to find.</td></tr>
+  <tr><td>apply_true_calibration()</td><td>Puts the "as calibrated on the bench" values into the drive's params (used by the workcell sim).</td></tr>
+  <tr><td>sample()</td><td>Makes the AdcFrame: shunt currents, Hall sin/cos with offset, gain and skew, bus voltage, NTCs, with noise.</td></tr>
+  <tr><td>step(pwm, dt, gravity)</td><td>Motor d/q electrical equations, torque Kt·iq, cycloid with backlash + stiffness + damping, output inertia, Coulomb and viscous friction, gravity, winding temperature.</td></tr>
+  <tr><td>read_output_encoder()</td><td>Absolute 20-bit angle from the true output angle.</td></tr>
+  <tr><td>place(q)</td><td>Put the joint at an angle at rest.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>sim/joint_rig.hpp</h4>
+  <p class="purpose">One drive + one plant + a fake cell (<code>send_cmd</code> sends CMD + SYNC). <code>step_ms()</code> runs 20 PWM steps and one 1 kHz tick. Used by the joint tests and j2_bench. Can be "supported" (gravity off) like holding the arm by hand.</p>
+</div>
+<div class="file">
+  <h4>sim/workcell_model.hpp</h4>
+  <p class="purpose">Masses and centres of mass of 11 bodies from the CAD (aluminium case, plus payload when the gripper is closed), axis lines, and <code>gravity_torques(q, holding_part)</code>, the gravity torque on each of the 8 axes at any pose.</p>
+</div>
+<div class="file">
+  <h4>sim/workcell.hpp</h4>
+  <p class="purpose">The whole workcell in software.</p>
+  <div class="tablewrap"><table><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody>
+  <tr><td>class SimCan : CanPort</td><td>Delivers each frame to all nodes at once and counts bits for the CAN load figure (47 bits + 8 per byte + 15 % stuffing).</td></tr>
+  <tr><td>class SimIo : Io</td><td>E-stop, power, brake and gripper as variables.</td></tr>
+  <tr><td>class Workcell</td><td>Builds 8 plants + 8 real <code>JointDrive</code>s + real <code>JointCanDrives</code> + real <code>ArmController</code>.</td></tr>
+  <tr><td>step_ms()</td><td>Gravity for this pose; 20 × (on_pwm + plant step) for each drive; bus step; then each drive's tick_1khz; then the cell's tick. Removes the "stand" automatically once the arm is Ready.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="file">
+  <h4>sim/sim_host.hpp</h4>
+  <p class="purpose">A C++ copy of what <code>link.py</code> does, for fast batch runs: <code>Program::load_csv</code> reads the exported program; <code>SimHost</code> goes through phases Start → Home → Enable → Stream → WaitIdle → Done (or Failed), keeps the buffer topped up, pings, and switches the gripper at the planned points.</p>
+</div>
+<div class="file">
+  <h4>sim/cell_sim.cpp</h4>
+  <p class="purpose">The simulator program, two modes.</p>
+  <p><b>Real-time</b> (<code>cell_sim</code>): reads PC bytes from stdin, writes replies to stdout, steps 1 ms per real millisecond. <code>ArmLink.simulator()</code> uses this, exactly like the real board. <b>Batch</b> (<code>cell_sim --run demo.csv --log log.csv</code>): runs as fast as possible with SimHost and prints the report (following error, peak current, temperature, bus voltage, CAN load, faults) as in <code>docs/results/demo_report.txt</code>.</p>
+</div>
+<div class="file">
+  <h4>sim/j2_bench.cpp</h4>
+  <p class="purpose">The J2 guide's bench steps on the model: calibration, a 10 A current step, then 1 kg and 2 kg payload with a 40° move up and back. Writes CSVs and <code>j2_bench_report.txt</code> (calibration within 0.6°, 2 kg lag 0.22°, 13.5 A peak).</p>
+</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="folder sim" id="others">
+<h2>9. viewer/, docs/, tools/</h2>
+<span class="eyebrow">see the results · check the ports</span>
+<div class="file">
+  <h4>viewer/index.html</h4>
+  <p class="purpose">3D replay in the browser using three.js. Loads <code>motion.json</code> and the 11 meshes, places each body with the same screw maths as kinematics.py (<code>screw()</code>, <code>chain()</code>), and plays the motion with step labels. Same as the published 3D preview.</p>
+</div>
+<div class="file">
+  <h4>viewer/motion.json, viewer/meshes/*.json</h4>
+  <p class="purpose">The recorded angles (every 20 ms) and the CAD bodies (base, arm0 to arm6, bed0 to bed2) as GLB in base64 JSON, so the page works even where .glb files are not served.</p>
+</div>
+<div class="file">
+  <h4>docs/plots/ and docs/results/</h4>
+  <p class="purpose">The output of the simulator runs: <code>demo_axes.png</code>, <code>demo_preview.gif</code>, <code>j2_bench.png</code>, and the two text reports. Compare real bench results to these.</p>
+</div>
+<div class="file">
+  <h4>tools/check_ports.sh</h4>
+  <p class="purpose">Compiles both <code>port/app.cpp</code> files with <code>g++ -fsyntax-only</code> against the fake HAL. Proves the board glue matches the core interfaces. It does not prove they run on a board.</p>
+</div>
+<div class="file">
+  <h4>tools/hal_stub/main.h</h4>
+  <p class="purpose">A tiny fake of the ST HAL types and functions (GPIO, TIM, ADC, FDCAN, SPI, UART, flash), only for the check above.</p>
+</div>
+<div class="file">
+  <h4>tools/export_bodies.py</h4>
+  <p class="purpose">Re-makes the viewer meshes from the CAD's <code>model.py</code> (needs cadquery and trimesh) when the CAD changes. Skips screws and dowels to keep files small.</p>
+</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<h2 id="move">10. One move, end to end</h2>
+<p>Here is what happens when the PC asks the tool to go 50 mm straight down. Follow the numbers; the colour shows which computer is doing the work.</p>
+
+<ol class="steps">
+<li class="host"><span class="where">host/arm/trajectory.py · linear_move()</span>
+<p>The PC plans the move. It finds the time from distance and speed, then for every 4 ms sample it computes the tool pose on the straight line (smooth quintic timing) and calls <code>kin.track()</code>.</p></li>
+
+<li class="host"><span class="where">host/arm/kinematics.py · inverse() → _closed_form()</span>
+<p>For each pose, inverse kinematics gives up to 8 sets of joint angles. The one nearest the previous sample is chosen. Result: a table with one row per 4 ms and 8 angles per row (bed B, C stay still here). If any joint would go faster than 70 % of its sizing speed, <code>_sampled()</code> makes the move slower and solves again.</p></li>
+
+<li class="host"><span class="where">host/arm/link.py · ArmLink.run() → protocol.points_payload()</span>
+<p>The PC reads <code>buffer_free</code> from the latest STATUS, takes up to 24 rows (96 ms of motion), and packs each angle as int32 microradians. It sends a POINTS frame and waits for the ACK:</p>
+<pre><code>A5 5A | 05 | seq | 01 03 (769 bytes) | 18 (24 points) | 24 × 8 × int32 | crc16</code></pre></li>
+
+<li class="cell"><span class="where">cell-firmware/port/stm32h7/app.cpp → core/protocol.cpp → arm_controller.cpp handle_frame()</span>
+<p>The USART3 interrupt drops each byte in a ring buffer. The main loop hands them to <code>Parser::feed()</code>, which checks the CRC. <code>handle_frame()</code> checks that the cell is Ready or Moving, the size is right, there is room, and that <em>every</em> angle is inside its limit and not more than one max step away from the previous point. Only then are the 24 points copied into the 256-point ring buffer, and ACK OK goes back.</p></li>
+
+<li class="cell"><span class="where">arm_controller.cpp · tick() → run_cycle() → command_drives()</span>
+<p>Every 4th millisecond the controller takes one point from the buffer into <code>cmd_</code> and goes to Moving. For each joint it computes the speed feed-forward <code>(cmd − previous) / 4 ms</code> and calls <code>drives_.command(j, Run, cmd, v)</code>.</p></li>
+
+<li class="can"><span class="where">joint_can_drives.cpp · send() → common/joint_can.hpp Cmd::encode()</span>
+<p>Eight CMD frames go out (IDs 0x101 to 0x108), all with the same 5-bit sequence number, and then one SYNC (0x080). Example CMD for J2 at −0.2583 rad moving at −0.05 rad/s:</p>
+<pre><code>ID 0x102 : 3E 0F FC FF | CE FF | 00 | 09    (target −258,242 µrad · vel −50 mrad/s · tff 0 · Run, seq 1)</code></pre></li>
+
+<li class="joint"><span class="where">joint-firmware/port/stm32g4/app.cpp → JointDrive::on_can()</span>
+<p>Each drive's CAN filter only lets in SYNC, its own CMD and its own PARAM. The CMD is stored as <em>pending</em>. When SYNC arrives, all 8 drives at the same instant make it <em>active</em>: the new 4 ms segment runs from the current target to the new one. Each drive answers at once with STATUS.</p></li>
+
+<li class="joint"><span class="where">JointDrive::tick_1khz() → position_loop()</span>
+<p>Every 1 ms, for 4 ms: the target is moved one quarter of the way (smooth steps instead of one jump). The output encoder is read. The position loop compares the target with the motor-side angle, adds the slow output-encoder correction, and makes a speed request in motor rad/s (output speed × ratio × gear direction).</p></li>
+
+<li class="joint"><span class="where">JointDrive::on_pwm() · 20 kHz</span>
+<p>Every 50 µs: currents and Hall signals are read, the rotor angle is computed, the speed loop (every 2nd time) turns speed error into a torque current <code>iq_ref</code>, and the d/q current loops turn that into voltages. SVPWM gives 3 duty cycles, TIM1 makes the PWM, the DRV8353S switches the FETs, current flows in the motor, the motor makes torque, the cycloid multiplies it, and the joint moves.</p></li>
+
+<li class="can"><span class="where">JointDrive::send_status() → JointCanDrives::poll()</span>
+<p>The STATUS frame carries the output angle (µrad), q current, state, flags and the sequence echo. The cell reads it on its next 1 ms tick, stores the measured angle and checks following error, limits and faults.</p></li>
+
+<li class="host"><span class="where">ArmController::send_status() → link.py poll() → Status.from_payload()</span>
+<p>Every 20 ms the cell sends its STATUS to the PC with the free buffer space. <code>run()</code> sees the space and sends the next 24 points. This loop continues until the whole trajectory is played, then <code>run()</code> waits for state Ready with an empty buffer.</p></li>
+</ol>
+
+<p><strong>Delay through the chain:</strong> a point waits in the buffer (up to about 1 s, by design), then reaches the drive at the next SYNC, and the drive spreads it over 4 ms. That buffer is what makes the motion smooth even when Windows or USB is a little late.</p>
+
+<!-- ============================================================ 11 -->
+<h2 id="faults">11. What happens on a fault</h2>
+<div class="note warn"><p><strong>Rev B has no brakes.</strong> If a drive switches its bridge off, J2 and J3 fall. So the software prefers to <em>hold</em>. Only an explicit DISABLE turns every bridge off. Keep the arm on a stand for first tests and before DISABLE.</p></div>
+<div class="tablewrap"><table>
+<thead><tr><th>What goes wrong</th><th>Who sees it first</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Overcurrent, over-temperature, gate driver, encoder, following, twist on one joint</td><td>That joint drive</td><td>That drive: bridge off, state Fault. Cell sees it in STATUS → cell FAULT, buffer emptied, all other drives get HOLD.</td></tr>
+<tr><td>E-stop pressed</td><td>Cell (<code>check_safety</code>)</td><td>Cell FAULT, all drives HOLD. CLEAR_FAULT refused until the e-stop is released.</td></tr>
+<tr><td>48 V lost while energised</td><td>Cell</td><td>Motor power fault.</td></tr>
+<tr><td>A drive goes silent for 20 ms</td><td>Cell (<code>alive()</code>)</td><td>CAN timeout fault, others HOLD.</td></tr>
+<tr><td>Cell controller hangs or CAN cable cut</td><td>Each drive (no SYNC for 20 ms)</td><td>Drive goes to Holding by itself (soft fault, bridge stays on). The cell's watchdog resets the cell.</td></tr>
+<tr><td>PC stops sending during a move</td><td>Cell</td><td>Buffer runs empty while moving → underrun fault; or no message for 500 ms → host timeout. Drives HOLD.</td></tr>
+<tr><td>A bad point (outside limits, too big a step)</td><td>Cell (<code>handle_frame</code>)</td><td>The whole POINTS frame is refused with result Limit. Nothing moves.</td></tr>
+</tbody></table></div>
+<p>To recover: fix the cause, send CLEAR_FAULT (the cell sends ClearFault to drives for 2 cycles), the cell goes to Disabled with the healthy drives still holding, then HOME and ENABLE again.</p>
+
+<!-- ============================================================ 12 -->
+<h2 id="run">12. Build, test, run</h2>
+<pre><code>cmake -S . -B build && cmake --build build -j
+./build/joint_tests          # 175 checks
+./build/cell_tests           # 69 checks
+./build/j2_bench build/bench
+
+cd host && pip install -r requirements.txt
+python -m pytest -q          # 19 tests
+python examples/run_demo.py  # demo on the real-time simulator
+
+# real hardware later
+python examples/joint_bench.py --node 2 status
+python examples/run_demo.py --port /dev/ttyACM0</code></pre>
+<p><strong>Bring-up order on hardware:</strong> (1) each joint board alone with <code>joint_bench.py</code>: supply with current limit, gate driver check, calibrate with the joint supported, save, measure R / L / Kt; (2) J2 on the bench with the cell (<code>ControllerOptions{0x02}</code>), supported, then 1 kg, then 2 kg; (3) all 8 axes, HOME, check angles, ENABLE, small moves, then the demo.</p>
+<div class="note"><p><strong>Known gaps.</strong> The two <code>port/</code> folders have only been compile-checked against a fake HAL; nothing has run on a real board yet. DRV8353S register fields and the BiSS-C frame must be checked against the data sheets of the parts you buy. R, L, Kt are estimates. The simulator has no gearbox efficiency loss, cogging or cable drag, so real numbers will be a little worse.</p></div>
+
+<!-- ============================================================ 13 -->
+<h2 id="gloss">13. Words used here</h2>
+<dl class="gloss">
+<dt>FOC</dt><dd>Field-oriented control. Controls motor current in the rotor's own frame, so torque is smooth and efficient.</dd>
+<dt>d / q current</dt><dd>q = the current that makes torque. d = current along the magnet; kept at 0 here.</dd>
+<dt>Clarke / Park</dt><dd>Maths that turn 3 phase currents into 2 values (α, β), then into d and q using the rotor angle.</dd>
+<dt>SVPWM</dt><dd>Space-vector PWM. A way to choose the 3 duty cycles that uses the bus voltage well.</dd>
+<dt>PI controller</dt><dd>Output = Kp × error + Ki × sum of error. Used for current and speed loops.</dd>
+<dt>Anti-windup</dt><dd>Stops the integral part from growing when the output is already at its limit.</dd>
+<dt>PLL / observer</dt><dd>A small loop that tracks a noisy angle and gives a smooth angle and speed.</dd>
+<dt>Hall sin/cos</dt><dd>Two analog magnetic sensors over a magnet track; atan2(sin, cos) gives the motor angle.</dd>
+<dt>Commutation offset</dt><dd>Difference between the Hall angle and the real magnet angle. Found by calibration.</dd>
+<dt>BiSS-C</dt><dd>A serial protocol for absolute encoders. The board sends clocks, the encoder sends the position and a CRC.</dd>
+<dt>Cycloid reducer</dt><dd>A compact gearbox (17 to 29 : 1). Turns the output opposite to the motor (gear_sign −1).</dd>
+<dt>Backlash / twist</dt><dd>Small free play and spring in the gearbox. The dual position loop corrects for both.</dd>
+<dt>Dual-loop position</dt><dd>Fast loop on the motor sensor, slow correction from the output encoder.</dd>
+<dt>Feed-forward</dt><dd>Adding the expected speed or torque in advance, so the loop only corrects small errors.</dd>
+<dt>i²t</dt><dd>A running estimate of motor heating from current squared over time.</dd>
+<dt>Chopper</dt><dd>A switch that puts a resistor across the 48 V when braking energy pushes the voltage up.</dd>
+<dt>SYNC</dt><dd>One CAN frame that tells all drives "use your new command now", so all axes move together.</dd>
+<dt>CRC</dt><dd>A check number; if one bit changes in transit, the CRC no longer matches and the frame is dropped.</dd>
+<dt>FK / IK</dt><dd>Forward kinematics: angles → tool pose. Inverse kinematics: tool pose → angles.</dd>
+<dt>Quintic</dt><dd>A 5th-order timing curve with zero speed and acceleration at both ends.</dd>
+<dt>HAL / port</dt><dd>ST's hardware library; the port folder is the thin layer that connects the core code to it.</dd>
+<dt>Underrun</dt><dd>The cell's point buffer ran empty while the arm was still moving.</dd>
+</dl>
+
+</div>
+
+</body></html>

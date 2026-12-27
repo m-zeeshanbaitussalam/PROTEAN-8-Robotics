@@ -1,0 +1,4 @@
+calibration: PASSED, Hall dir +1 (true +1), gear sign -1 (true -1), commutation offset 294.1 deg (true 294.7), Hall offsets 2042 / 2062 counts (true 2041 / 2063)
+current step: iq = 10.04 A after 3 ms (target 10 A); see j2_current_step.csv for the rise
+1 kg payload: worst following 0.184 deg, final -0.0001 deg, peak iq 11.3 A (1.58 N*m motor), faults 0x0
+2 kg payload: worst following 0.223 deg, final -0.0001 deg, peak iq 13.5 A (1.89 N*m motor), faults 0x0

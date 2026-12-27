@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  cpp-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run repo hygiene & Python syntax tests
+        run: python -m unittest discover -s tests -v
+      - name: Configure and build C++17 firmware cores + simulator
+        run: cmake -S . -B build && cmake --build build -j
+      - name: Run C++ joint_tests (175 checks) & cell_tests (69 checks)
+        run: ctest --test-dir build --output-on-failure
+      - name: Check STM32 board port stubs
+        run: sh tools/check_ports.sh
+      - name: Run host kinematics & planning tests
+        working-directory: host
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -q
