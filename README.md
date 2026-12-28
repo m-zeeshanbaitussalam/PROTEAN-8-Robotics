@@ -15,6 +15,11 @@
 - **[Interactive Rev B Software Architecture Guide](https://m-zeeshanbaitussalam.github.io/PROTEAN-8-Robotics/guide.html)**
 
 <p align="center">
+  <a href="https://m-zeeshanbaitussalam.github.io/PROTEAN-8-Robotics/">
+    <img src="docs/plots/workcell_3d.gif" alt="PROTEAN-8 live 3D Three.js workcell replay" width="90%" />
+  </a>
+</p>
+<p align="center">
   <img src="docs/plots/demo_preview.gif" alt="Simulated 8-axis demo preview" width="48%" />
   <img src="docs/plots/demo_axes.png" alt="Simulated 8-axis following error and current" width="48%" />
 </p>
